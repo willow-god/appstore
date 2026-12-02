@@ -1,0 +1,34 @@
+services:
+  uptime-polaris:
+    # Go 后端；镜像同时包含 /polaris 与更新服务入口，这里只用主程序
+    image: ghcr.io/xinglingqaq/uptimepolaris:v0.3.1
+    container_name: ${CONTAINER_NAME}
+    restart: always
+    labels:
+      createdBy: "Apps"
+    ports:
+      # 只绑定宿主机回环地址，HTTPS 由 1Panel 反向代理提供
+      - "127.0.0.1:${PANEL_APP_PORT_HTTP}:8080"
+    volumes:
+      # SQLite、主题、凭据密钥都在 /data；镜像以 uid/gid 65532 运行，
+      # scripts/init.sh 会在容器启动前创建该目录并把属主交给 65532
+      - ./data:/data
+    environment:
+      # 容器内必须监听所有地址，否则端口映射进不来；固定写死，不开放配置
+      POLARIS_ADDR: 0.0.0.0:8080
+      # 与镜像内 VOLUME /data 对应，固定路径
+      POLARIS_DATA_DIR: /data
+      # 由反向代理访问时按 X-Forwarded-Proto 判断 HTTPS，会话 Cookie 才会带 Secure，
+      # Agent 安装命令也会生成 https 地址；仅在反向代理确实设置该头时生效
+      POLARIS_TRUST_PROXY: "true"
+      # 只有这些地址发来的 X-Forwarded-For 会被采信（登录限流按真实访客 IP 计算）；
+      # 宿主机回环端口转发进来的连接来自 Docker 网桥地址，所以默认包含 172.16.0.0/12
+      POLARIS_TRUSTED_PROXIES: ${POLARIS_TRUSTED_PROXIES}
+      # 可选：初始化管理员的一次性密钥；留空则由程序生成并打印在容器日志的 setup_key 字段
+      POLARIS_SETUP_KEY: ${POLARIS_SETUP_KEY}
+    networks:
+      - 1panel-network
+
+networks:
+  1panel-network:
+    external: true

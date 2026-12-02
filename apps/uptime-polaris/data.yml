@@ -1,0 +1,36 @@
+name: Uptime Polaris
+tags:
+  - 监控
+  - 状态页
+  - 自托管
+  - 网络
+title: 多合一的监控与公开状态页
+description: 整合服务拨测、服务器探针、AI 模型监控与公开状态订阅，Go 单二进制内置界面，默认使用 SQLite
+additionalProperties:
+  key: uptime-polaris
+  name: Uptime Polaris
+  tags:
+    - WebSite
+    - Network
+    - Tool
+  shortDescZh: 服务拨测、主机探针与公开状态页一体的自托管监控
+  shortDescEn: Self-hosted uptime monitoring with status pages, host probes and AI model checks
+  type: website
+  crossVersionUpdate: true
+  limit: 0
+  recommend: 0
+  website: https://xinglingqaq.github.io/UptimePolaris/
+  github: https://github.com/XingLingQAQ/UptimePolaris
+  document: https://github.com/XingLingQAQ/UptimePolaris/blob/main/backends/go/README.md
+  description:
+    en: All-in-one self-hosted monitoring and status page, combining service checks, host probes, AI model monitoring and public status subscriptions. The frontend is built into a single Go binary, and SQLite is used by default.
+    zh: 多合一自托管监控与状态页，整合服务拨测、服务器探针、AI 模型监控与公开状态订阅。前端已编译进 Go 单二进制，默认使用 SQLite。
+    zh-Hant: 多合一自託管監控與狀態頁，整合服務撥測、伺服器探針、AI 模型監控與公開狀態訂閱。前端已編譯進 Go 單二進位，預設使用 SQLite。
+    ja: サービス監視、ホストプローブ、AI モデル監視、公開ステータス購読を統合したオールインワンのセルフホスト監視です。フロントエンドは Go の単一バイナリに組み込まれ、既定で SQLite を使用します。
+    ms: Pemantauan dan halaman status kendiri serba lengkap yang menggabungkan semakan perkhidmatan, prob hos, pemantauan model AI dan langganan status awam. Antara muka dibina ke dalam binari Go tunggal dan SQLite digunakan secara lalai.
+    pt-br: Monitoramento e página de status auto-hospedados tudo-em-um, reunindo verificações de serviço, sondas de host, monitoramento de modelos de IA e assinaturas de status públicas. O frontend é compilado em um único binário Go e o SQLite é usado por padrão.
+    ru: "Универсальный самостоятельно размещаемый мониторинг и страница статуса: проверки сервисов, пробы хостов, мониторинг моделей ИИ и подписки на публичные статусы. Интерфейс встроен в единый бинарник Go, по умолчанию используется SQLite."
+    ko: 서비스 확인, 호스트 프로브, AI 모델 모니터링, 공개 상태 구독을 하나로 모은 셀프 호스팅 모니터링입니다. 프런트엔드는 단일 Go 바이너리에 포함되어 있고 기본적으로 SQLite를 사용합니다.
+  architectures:
+    - amd64
+    - arm64

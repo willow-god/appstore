@@ -1,0 +1,68 @@
+additionalProperties:
+  formFields:
+    # 宿主机端口；容器内固定监听 8080，默认只绑定 127.0.0.1
+    - default: 8080
+      description:
+        en: Published on 127.0.0.1 only. Point a 1Panel reverse proxy at this port and serve it over HTTPS; do not expose it directly to the internet.
+        zh: 只监听 127.0.0.1，请用 1Panel 反向代理指向此端口并对外提供 HTTPS，不要直接暴露到公网。
+        zh-Hant: 只監聽 127.0.0.1，請用 1Panel 反向代理指向此連接埠並對外提供 HTTPS，不要直接暴露到公網。
+      edit: true
+      envKey: PANEL_APP_PORT_HTTP
+      labelEn: HTTP Port
+      labelZh: HTTP 端口
+      label:
+        en: HTTP Port
+        ja: HTTP ポート
+        ms: Port HTTP
+        pt-br: Porta HTTP
+        ru: HTTP-порт
+        ko: HTTP 포트
+        zh: HTTP 端口
+        zh-Hant: HTTP 連接埠
+      required: true
+      rule: paramPort
+      type: number
+
+    # 受信反向代理：只有这些地址发来的 X-Forwarded-For 会被采信
+    - default: "127.0.0.0/8,::1/128,172.16.0.0/12"
+      description:
+        en: Addresses or CIDR ranges whose X-Forwarded-For is believed, used for login rate limiting and client IP. The default covers loopback and Docker bridge networks; change it if 1panel-network uses a 10.x or 192.168.x subnet.
+        zh: 会被采信 X-Forwarded-For 的代理地址或 CIDR 网段，用于登录限流和识别访客 IP。默认覆盖回环与 Docker 网桥网段；如果 1panel-network 使用 10.x 或 192.168.x 网段，请改成实际网段。
+        zh-Hant: 會被採信 X-Forwarded-For 的代理位址或 CIDR 網段，用於登入限流和識別訪客 IP。預設涵蓋回環與 Docker 橋接網段；如果 1panel-network 使用 10.x 或 192.168.x 網段，請改成實際網段。
+      edit: true
+      envKey: POLARIS_TRUSTED_PROXIES
+      labelEn: Trusted Proxies
+      labelZh: 受信反向代理
+      label:
+        en: Trusted Proxies
+        ja: 信頼するプロキシ
+        ms: Proksi Dipercayai
+        pt-br: Proxies confiáveis
+        ru: Доверенные прокси
+        ko: 신뢰할 프록시
+        zh: 受信反向代理
+        zh-Hant: 受信任反向代理
+      required: true
+      type: text
+
+    # 可选：初始化密钥，留空则用容器日志里的一次性 setup_key
+    - default: ""
+      description:
+        en: Optional one-time key for creating the administrator at /setup. Leave empty and the program generates one, printed in the container log as setup_key.
+        zh: 可选，/setup 创建管理员时使用的一次性密钥。留空则由程序生成并打印在容器日志的 setup_key 字段里。
+        zh-Hant: 選填，/setup 建立管理員時使用的一次性金鑰。留空則由程式產生並列印在容器日誌的 setup_key 欄位裡。
+      edit: true
+      envKey: POLARIS_SETUP_KEY
+      labelEn: Setup Key
+      labelZh: 初始化密钥
+      label:
+        en: Setup Key
+        ja: 初期化キー
+        ms: Kunci Persediaan
+        pt-br: Chave de configuração
+        ru: Ключ настройки
+        ko: 초기화 키
+        zh: 初始化密钥
+        zh-Hant: 初始化金鑰
+      required: false
+      type: text
