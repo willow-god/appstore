@@ -1,6 +1,6 @@
 services:
   memora:
-    image: ghcr.io/qingyu-org/album:1.5.5
+    image: ghcr.io/qingyu-org/album:1.6.0
     container_name: ${CONTAINER_NAME}
     restart: always
     labels:
