@@ -1,6 +1,6 @@
 services:
   axonhub_mysql:
-    image: looplj/axonhub:v1.0.0-rc.4
+    image: looplj/axonhub:v1.0.0-rc.6
     container_name: ${CONTAINER_NAME}
     restart: always
     environment:
