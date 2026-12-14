@@ -2,7 +2,7 @@ services:
   qingyu-pansou:
     # 仓库与镜像已从 liushen-fork/pansou-web 迁到 qingyu-org/PanSou，
     # 新包 ghcr.io/qingyu-org/pansou 已可匿名拉取
-    image: ghcr.io/qingyu-org/pansou:v2.3.0
+    image: ghcr.io/qingyu-org/pansou:v2.4.0
     container_name: ${CONTAINER_NAME}
     restart: unless-stopped
     labels:
