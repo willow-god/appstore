@@ -56,13 +56,13 @@
       "versioning": "semver"
     },
     {
-      "description": "axonhub 长期只发 rc/beta，按正常发布跟踪。关闭 respectLatest 让“最高版本即最新”，再用 allowedVersions 排掉 rc2 这类不带点、semver 会误判为高于 rc.4 的旧 tag",
+      "description": "axonhub 长期只发 rc/beta。Docker tag 带 v 前缀，allowedVersions 匹配的是原始 tag（v1.0.0-rc.6），正则必须允许 v，否则候选版本会被全部过滤；再用 ignoreUnstable/respectLatest=false 跟住 rc/beta，并排掉 rc2 这类不带点、semver 会误判为高于 rc.4 的旧 tag",
       "matchDatasources": ["docker"],
       "matchPackageNames": ["looplj/axonhub"],
       "versioning": "semver",
       "ignoreUnstable": false,
       "respectLatest": false,
-      "allowedVersions": "/^\\d+\\.\\d+\\.\\d+(?:-(?:rc\\.\\d+|beta\\d+))?$/"
+      "allowedVersions": "/^v?\\d+\\.\\d+\\.\\d+(?:-(?:rc\\.\\d+|beta\\d+))?$/"
     }
   ]
 }
