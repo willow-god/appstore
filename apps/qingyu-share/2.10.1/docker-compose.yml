@@ -1,0 +1,39 @@
+services:
+  qingyu-share:
+    image: ghcr.io/qingyu-org/share:2.10.1
+    container_name: ${CONTAINER_NAME}
+    restart: always
+    labels:
+      createdBy: "Apps"
+    ports:
+      - "${PANEL_APP_PORT_HTTP}:12345"
+    volumes:
+      # SQLite 数据库、上传文件、本地分享目录与可选的 ip2region 地区库都在 /app/data
+      - ./data:/app/data
+    environment:
+      TZ: Asia/Shanghai
+      APP_ENV: production
+      LOG_LEVEL: warning
+      ACCESS_LOG: "false"
+      # 限流计数与配置写锁是进程内状态，SQLite 部署保持单 worker
+      WORKERS: "1"
+      # 位于 1Panel OpenResty 等反向代理后时信任代理转发的真实 IP 头；
+      # 只信任本机与私网代理段，需要收紧或改为其他网段时直接修改这里。
+      FORWARDED_ALLOW_IPS: "127.0.0.1,172.16.0.0/12,10.0.0.0/8,192.168.0.0/16"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:12345/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - 1panel-network
+
+networks:
+  1panel-network:
+    external: true

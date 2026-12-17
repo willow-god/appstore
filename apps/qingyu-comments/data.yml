@@ -1,0 +1,29 @@
+name: 清羽评论
+tags:
+  - 评论系统
+  - 博客
+  - 自托管
+title: 适合博客与网站的现代自托管评论系统
+description: 清羽评论（Qingyu Comments）是 Artalk 的持续维护分支，兼容 Artalk 评论组件与 API，内置评论审核、验证码、AI 审核与多智能体助手、安全防护和现代管理后台。
+additionalProperties:
+  key: qingyu-comments
+  name: 清羽评论
+  tags:
+    - WebSite
+    - Tool
+  shortDescZh: Artalk 分支，带 AI 审核、多智能体助手与现代管理后台的自托管评论系统
+  shortDescEn: A self-hosted Artalk fork with AI moderation, comment agents and a modern admin console
+  type: website
+  crossVersionUpdate: true
+  limit: 0
+  recommend: 0
+  website: https://github.com/qingyu-org/Comments
+  github: https://github.com/qingyu-org/Comments
+  document: https://github.com/qingyu-org/Comments
+  description:
+    en: Qingyu Comments is a maintained fork of Artalk. It keeps the Artalk widget API compatible and adds keyword interception, AI moderation, multi-agent comment assistants, security hardening, self-service accounts and a rebuilt admin console.
+    zh: 清羽评论是 Artalk 的自维护分支，兼容 Artalk 评论组件与公开接口，并在审核、AI 评论审核、多智能体评论助手、安全防护、账号自助和现代化管理后台方面做了增强。
+    zh-Hant: 清羽評論是 Artalk 的自維護分支，相容 Artalk 評論元件與公開介面，並在審核、AI 評論審核、多智慧體評論助手、安全防護、帳號自助與現代化管理後台方面做了增強。
+  architectures:
+    - amd64
+    - arm64

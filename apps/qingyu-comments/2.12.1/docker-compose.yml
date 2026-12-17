@@ -1,0 +1,28 @@
+services:
+  qingyu-comments:
+    image: ghcr.io/qingyu-org/comments:v2.12.1
+    container_name: ${CONTAINER_NAME}
+    restart: always
+    labels:
+      createdBy: "Apps"
+    ports:
+      - "${PANEL_APP_PORT_HTTP}:23366"
+    volumes:
+      # artalk.yml 配置、SQLite 数据库（artalk.db）、上传图片与日志都在 /data
+      - ./data:/data
+    environment:
+      TZ: Asia/Shanghai
+      # 应用时区在进程启动时读取，修改后需要完整重启容器
+      ATK_SERVER_TIMEZONE: Asia/Shanghai
+      ATK_SERVER_LOCALE: ${ATK_SERVER_LOCALE}
+      ATK_SITE_NAME: ${ATK_SITE_NAME}
+      ATK_SITE_URL: ${ATK_SITE_URL}
+      # 只信任本机与私网代理转发的 X-Forwarded-* 头，避免公网客户端伪造 IP；
+      # 1Panel OpenResty 反向代理在此范围内，代理在其他网段时直接修改这里。
+      ATK_SERVER_HTTP_TRUSTED_PROXIES: "127.0.0.1 172.16.0.0/12 10.0.0.0/8 192.168.0.0/16"
+    networks:
+      - 1panel-network
+
+networks:
+  1panel-network:
+    external: true

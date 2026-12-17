@@ -1,0 +1,30 @@
+name: 清羽镜像
+tags:
+  - Docker
+  - 镜像加速
+  - 代理
+  - 自托管
+title: 带多用户后台与访问令牌的 Docker 镜像加速服务
+description: 清羽镜像（HubProxy 增强版）保留原版 Docker 镜像加速、离线镜像打包与镜像搜索，并增加多用户管理后台、访问令牌、每日配额、拉取统计与安全限流。
+additionalProperties:
+  key: qingyu-registry
+  name: 清羽镜像
+  tags:
+    - Tool
+    - DevOps
+  shortDescZh: 支持多用户、访问令牌与拉取统计的自托管镜像加速服务
+  shortDescEn: A self-hosted Docker registry mirror with user tokens, quotas and an admin console
+  type: website
+  crossVersionUpdate: true
+  limit: 0
+  recommend: 0
+  website: https://github.com/qingyu-org/Registry
+  github: https://github.com/qingyu-org/Registry
+  document: https://github.com/qingyu-org/Registry/tree/main/docs
+  description:
+    en: Qingyu Registry is an enhanced HubProxy fork. It keeps Docker registry acceleration, offline image packaging and image search, and adds multi-user accounts, 8-character access tokens, daily quotas, pull statistics, security rate limits and an admin console.
+    zh: 清羽镜像是 HubProxy 的增强版分支，保留 Docker 镜像加速、离线镜像打包与镜像搜索，并增加多用户账户、8 位访问令牌、每日拉取配额、拉取统计、安全限流与管理后台。
+    zh-Hant: 清羽鏡像是 HubProxy 的增強版分支，保留 Docker 映像加速、離線映像打包與映像搜尋，並增加多使用者帳號、8 位存取權杖、每日拉取配額、拉取統計、安全限流與管理後台。
+  architectures:
+    - amd64
+    - arm64

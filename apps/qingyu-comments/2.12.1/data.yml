@@ -1,0 +1,61 @@
+additionalProperties:
+  formFields:
+    - default: 23366
+      edit: true
+      envKey: PANEL_APP_PORT_HTTP
+      labelEn: HTTP Port
+      labelZh: HTTP 端口
+      label:
+        en: HTTP Port
+        zh: HTTP 端口
+        zh-Hant: HTTP 連接埠
+      required: true
+      rule: paramPort
+      type: number
+
+    - default: 清羽评论
+      edit: true
+      envKey: ATK_SITE_NAME
+      labelEn: Site Name
+      labelZh: 站点名称
+      label:
+        en: Site Name
+        zh: 站点名称
+        zh-Hant: 站點名稱
+      required: true
+      type: text
+
+    - default: "https://example.com"
+      edit: true
+      envKey: ATK_SITE_URL
+      labelEn: Site URL
+      labelZh: 站点地址
+      label:
+        en: Site URL
+        zh: 站点地址
+        zh-Hant: 站點網址
+      required: false
+      type: text
+
+    - default: "zh-CN"
+      edit: true
+      envKey: ATK_SERVER_LOCALE
+      labelEn: Locale
+      labelZh: 界面语言
+      label:
+        en: Locale
+        zh: 界面语言
+        zh-Hant: 介面語言
+      required: true
+      type: select
+      values:
+        - label: 简体中文
+          value: "zh-CN"
+        - label: 繁體中文
+          value: "zh-TW"
+        - label: English
+          value: "en"
+        - label: 日本語
+          value: "ja"
+        - label: 한국어
+          value: "ko"
