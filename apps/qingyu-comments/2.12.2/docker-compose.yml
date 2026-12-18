@@ -1,6 +1,6 @@
 services:
   qingyu-comments:
-    image: ghcr.io/qingyu-org/comments:v2.12.1
+    image: ghcr.io/qingyu-org/comments:v2.12.2
     container_name: ${CONTAINER_NAME}
     restart: always
     labels:
