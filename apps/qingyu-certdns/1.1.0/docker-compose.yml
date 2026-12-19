@@ -1,0 +1,39 @@
+services:
+  qingyu-certdns:
+    image: ghcr.io/qingyu-org/certdns:v1.1.0
+    container_name: ${CONTAINER_NAME}
+    restart: always
+    labels:
+      createdBy: "Apps"
+    # 镜像默认以 uid 10001 的非 root 用户运行；1Panel 的 ./data 由宿主机 root 创建，
+    # 这里以 root 运行，避免容器无法写入挂载的数据目录。
+    user: "0:0"
+    ports:
+      - "${PANEL_APP_PORT_HTTP}:8090"
+    volumes:
+      # PocketBase（SQLite）数据库、上传文件、证书与工作流数据都在 /app/pb_data
+      - ./data:/app/pb_data
+    environment:
+      TZ: Asia/Shanghai
+      # 仅在首次启动、数据库为空时用于创建超级管理员；登录时用户名填邮箱
+      CERTIMATE_ADMIN_USERNAME: ${PANEL_CERTDNS_ADMIN_USERNAME}
+      CERTIMATE_ADMIN_PASSWORD: ${PANEL_CERTDNS_ADMIN_PASSWORD}
+      # 华为云 DNS 可选区域，默认 cn-north-4；需要时在已安装应用的 Compose 中追加
+      # QINGYU_HUAWEICLOUD_REGION: cn-north-4
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8090/api/health"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - 1panel-network
+
+networks:
+  1panel-network:
+    external: true

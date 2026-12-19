@@ -1,0 +1,31 @@
+name: 清羽证书
+tags:
+  - SSL
+  - 证书
+  - DNS
+  - 域名管理
+  - 自托管
+title: 自托管 SSL 证书自动化与域名 DNS 管理平台
+description: 清羽证书（CertDNS）是基于 Certimate 二次开发的一站式证书申请与域名解析管理平台，支持 ACME 证书签发、自动部署与续签、可视化工作流、160+ 部署目标以及多云 DNS 解析记录管理。
+additionalProperties:
+  key: qingyu-certdns
+  name: 清羽证书
+  tags:
+    - WebSite
+    - Tool
+  shortDescZh: 证书自动申请/部署/续签与多云 DNS 解析管理平台
+  shortDescEn: Self-hosted SSL certificate automation and DNS zone management platform
+  type: website
+  crossVersionUpdate: true
+  limit: 0
+  recommend: 0
+  website: https://github.com/qingyu-org/CertDNS
+  github: https://github.com/qingyu-org/CertDNS
+  document: https://github.com/qingyu-org/CertDNS/blob/main/README_zh.md
+  description:
+    en: CertDNS is a self-hosted platform for SSL certificate automation and DNS management, built on Certimate. It supports ACME issuance for single, multi-domain, wildcard and IP certificates, DNS-01 and HTTP-01 challenges, visual workflows, scheduled renewal, 160+ deployment targets, notifications and multi-provider DNS zone and record management.
+    zh: 清羽证书是 CertDNS 的中文名称，基于 Certimate 二次开发，提供 ACME 证书申请（单域名、多域名、泛域名、IP）、DNS-01 与 HTTP-01 验证、可视化工作流、定时续签、160+ 部署目标、消息通知，以及多云 DNS 解析记录管理。
+    zh-Hant: 清羽證書是 CertDNS 的中文名稱，基於 Certimate 二次開發，提供 ACME 證書申請（單網域、多網域、泛網域、IP）、DNS-01 與 HTTP-01 驗證、視覺化工作流、定時續簽、160+ 部署目標、訊息通知，以及多雲 DNS 解析記錄管理。
+  architectures:
+    - amd64
+    - arm64

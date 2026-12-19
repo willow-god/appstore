@@ -1,0 +1,39 @@
+additionalProperties:
+  formFields:
+    - default: 8090
+      edit: true
+      envKey: PANEL_APP_PORT_HTTP
+      labelEn: HTTP Port
+      labelZh: HTTP 端口
+      label:
+        en: HTTP Port
+        zh: HTTP 端口
+        zh-Hant: HTTP 連接埠
+      required: true
+      rule: paramPort
+      type: number
+
+    # 仅在首次启动、数据库还没有超级管理员时生效；登录时邮箱即账号，需填写合法邮箱。
+    - default: admin@example.com
+      envKey: PANEL_CERTDNS_ADMIN_USERNAME
+      labelEn: Admin Email
+      labelZh: 管理员邮箱
+      label:
+        en: Admin Email
+        zh: 管理员邮箱
+        zh-Hant: 管理員信箱
+      required: true
+      type: text
+
+    # 仅在首次启动、数据库还没有超级管理员时生效；登录密码至少 10 位。
+    - default: ""
+      envKey: PANEL_CERTDNS_ADMIN_PASSWORD
+      labelEn: Admin Password
+      labelZh: 管理员密码
+      label:
+        en: Admin Password
+        zh: 管理员密码
+        zh-Hant: 管理員密碼
+      random: true
+      required: true
+      type: password
