@@ -5,13 +5,12 @@ services:
     restart: always
     labels:
       createdBy: "Apps"
-    # 镜像默认以 uid 10001 的非 root 用户运行；1Panel 的 ./data 由宿主机 root 创建，
-    # 这里以 root 运行，避免容器无法写入挂载的数据目录。
-    user: "0:0"
     ports:
       - "${PANEL_APP_PORT_HTTP}:8090"
     volumes:
-      # PocketBase（SQLite）数据库、上传文件、证书与工作流数据都在 /app/pb_data
+      # PocketBase（SQLite）数据库、上传文件、证书与工作流数据都在 /app/pb_data；
+      # 镜像以 uid/gid 10001 运行，scripts/init.sh 会在容器启动前预创建 ./data
+      # 并把属主交给 10001:10001，避免写数据库时报权限错误。
       - ./data:/app/pb_data
     environment:
       TZ: Asia/Shanghai
