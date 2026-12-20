@@ -4,7 +4,7 @@
 
 - 默认端口：`8090`
 - 健康检查：`GET /api/health`
-- 镜像：`ghcr.io/qingyu-org/certdns:v1.1.0`（`amd64` / `arm64`）
+- 镜像：`ghcr.io/qingyu-org/certdns:v1.2.0`（`amd64` / `arm64`）
 - 上游仓库：<https://github.com/qingyu-org/CertDNS>
 - 说明文档：<https://github.com/qingyu-org/CertDNS/blob/main/README_zh.md>
 
@@ -52,4 +52,4 @@
 
 ## 镜像说明
 
-应用使用 GHCR 镜像 `ghcr.io/qingyu-org/certdns:v1.1.0`（`amd64` / `arm64`），已登记在仓库根目录 `.env` 的 `GHCR_IO_LIST` 中，同步时会按镜像配置做加速替换；Renovate 会跟随上游新版本创建升级 PR。
+应用使用 GHCR 镜像 `ghcr.io/qingyu-org/certdns:v1.2.0`（`amd64` / `arm64`），已登记在仓库根目录 `.env` 的 `GHCR_IO_LIST` 中，同步时会按镜像配置做加速替换；Renovate 会跟随上游新版本创建升级 PR。
