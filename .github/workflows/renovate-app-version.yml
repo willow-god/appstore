@@ -39,35 +39,35 @@ jobs:
           echo "Last commit author: $last_author"
           echo "Last commit message: $last_message"
           
-          # 如果是 github-action 自己 commit 的，说明是工作流触发的，跳过避免循环
+          # 如果是 github-action 自己 commit 的，说明版本目录已重命名，只需继续尝试合并 PR。
+          # 仍然保留 skip_rename 标志，避免对已重命名的目录重复操作或循环提交。
           if [[ "$last_author" == "github-action update-app-version" ]] || \
              [[ "$last_author" == "github-action[bot]" ]] || \
              [[ "$last_message" == *"[auto-version-bump]"* ]]; then
-            echo "⚠️ Skipping: triggered by own commit (preventing circular trigger)"
-            echo "skip=true" >> $GITHUB_OUTPUT
+            echo "⚠️ Self commit detected: skip rename/commit, continue to merge PR"
+            echo "skip_rename=true" >> $GITHUB_OUTPUT
           else
             echo "✅ Proceeding: triggered by external commit"
-            echo "skip=false" >> $GITHUB_OUTPUT
+            echo "skip_rename=false" >> $GITHUB_OUTPUT
           fi
 
       - name: Configure git
-        if: steps.check-circular.outputs.skip != 'true'
+        if: steps.check-circular.outputs.skip_rename != 'true'
         run: |
           git config --local user.email "githubaction@githubaction.com"
           git config --local user.name "github-action update-app-version"
 
       - name: Get list of updated files by the last commit
-        if: steps.check-circular.outputs.skip != 'true'
+        if: steps.check-circular.outputs.skip_rename != 'true'
         id: updated-files
         run: |
           echo "files=$(git diff-tree --no-commit-id --name-only -r ${{ github.sha }} | tr '\n' ' ')" >> $GITHUB_OUTPUT
 
       - name: Run renovate-app-version.sh on updated files
-        if: steps.check-circular.outputs.skip != 'true'
+        if: steps.check-circular.outputs.skip_rename != 'true'
         id: rename
         run: |
-          set -e
-          chmod +x .github/workflows/renovate-app-version.sh
+          set -euo pipefail
 
           files="${{ steps.updated-files.outputs.files }}"
           declare -a changed_apps=()
@@ -120,7 +120,7 @@ jobs:
 
               changed_apps+=("${app_name}:${old_version}:${trimmed_version}")
               echo "Calling renovate-app-version.sh with: $app_name, $old_version, $trimmed_version"
-              .github/workflows/renovate-app-version.sh "$app_name" "$old_version" "$trimmed_version"
+              bash .github/workflows/renovate-app-version.sh "$app_name" "$old_version" "$trimmed_version"
             fi
           done
 
@@ -128,9 +128,9 @@ jobs:
           echo "apps=$(IFS=, ; echo "${changed_apps[*]}")" >> $GITHUB_OUTPUT
 
       - name: Commit & Push Changes
-        if: steps.check-circular.outputs.skip != 'true'
+        if: steps.check-circular.outputs.skip_rename != 'true'
         run: |
-          set -e
+          set -euo pipefail
           branch_name="${GITHUB_REF_NAME:-$(git rev-parse --abbrev-ref HEAD)}"
           IFS=',' read -r -a apps <<< "${{ steps.rename.outputs.apps }}"
           for item in "${apps[@]}"; do
@@ -147,7 +147,8 @@ jobs:
                 continue
               fi
 
-              git commit -m "[auto-version-bump] 📈将应用 $app_name 的版本从 $old_version 升级到 $new_version" --no-verify
+              # 附带 [skip ci] 避免这次推送再次触发自身 workflow（否则可能在 PR 合并、分支删除后产生一次失败运行）
+              git commit -m "[auto-version-bump] 📈将应用 $app_name 的版本从 $old_version 升级到 $new_version [skip ci]" --no-verify
             fi
           done
 
@@ -158,17 +159,23 @@ jobs:
             git clean -fd
           fi
 
-          git push origin "HEAD:$branch_name" || echo "无内容可推送"
+          # 无改动时 git push 也会返回 0；这里不再用 || 吞掉真正的推送失败
+          if ! git push origin "HEAD:$branch_name"; then
+            echo "❌ 推送版本目录提交失败" >&2
+            exit 1
+          fi
 
       - name: Rebase to latest main and merge PR
-        if: steps.check-circular.outputs.skip != 'true' && github.ref_name != 'main'
+        id: merge-pr
+        if: github.ref_name != 'main'
         env:
           ADMIN_MERGE_TOKEN: ${{ secrets.MERGE_ADMIN_TOKEN }}
           GH_TOKEN: ${{ secrets.MERGE_ADMIN_TOKEN != '' && secrets.MERGE_ADMIN_TOKEN || secrets.GITHUB_TOKEN }}
         run: |
-          set -e
+          set -euo pipefail
           branch_name="${GITHUB_REF_NAME:-$(git rev-parse --abbrev-ref HEAD)}"
           echo "Current branch: $branch_name"
+          echo "merged=false" >> "$GITHUB_OUTPUT"
 
           # 获取 PR 编号
           pr_number=$(gh pr list --state open --head "$branch_name" --json number -q '.[0].number')
@@ -176,24 +183,20 @@ jobs:
             echo "No PR found for branch $branch_name"
             exit 0
           fi
-
           echo "Found PR #$pr_number, preparing to merge..."
 
           echo "Resetting working tree before rebase..."
           git reset --hard HEAD
           git clean -fd
-
           if [[ -n "$(git status --porcelain)" ]]; then
             echo "Working tree is still dirty before rebase, aborting."
             git status --short
             exit 1
           fi
 
-          # Fetch 最新的 main 分支
           echo "Fetching latest main branch..."
           git fetch origin main
 
-          # Rebase 当前分支到最新的 main
           echo "Rebasing $branch_name onto origin/main..."
           if ! git rebase origin/main; then
             echo "Rebase failed, printing status for diagnosis..."
@@ -202,41 +205,20 @@ jobs:
             exit 1
           fi
 
-          # Force push 更新后的分支
+          # 推送可能被 rebase 改写后的分支；必须确认推送成功，不能吞错
           echo "Force pushing rebased branch..."
-          git push --force-with-lease origin "HEAD:$branch_name"
+          if ! git push --force-with-lease origin "HEAD:$branch_name"; then
+            echo "❌ 推送 rebase 后的分支失败（远端分支可能又被更新）" >&2
+            exit 1
+          fi
 
-          # 等待 GitHub 重新计算 mergeable 状态
-          echo "Waiting for GitHub to recalculate mergeable status..."
-          sleep 15
+          expected_sha=$(git rev-parse HEAD)
+          echo "Expected PR head: $expected_sha"
 
-          # 检查 mergeable 状态，最多等待 2 分钟
-          max_attempts=12
-          attempt=0
-          while [ $attempt -lt $max_attempts ]; do
-            mergeable=$(gh pr view "$pr_number" --json mergeable -q '.mergeable' 2>/dev/null || echo "UNKNOWN")
-            merge_state_status=$(gh pr view "$pr_number" --json mergeStateStatus -q '.mergeStateStatus' 2>/dev/null || echo "UNKNOWN")
-            echo "Mergeable status: $mergeable, mergeStateStatus: $merge_state_status (attempt $((attempt+1))/$max_attempts)"
-            
-            if [ "$mergeable" = "MERGEABLE" ] && [ "$merge_state_status" != "UNKNOWN" ]; then
-              echo "PR is ready to merge."
-              break
-            fi
-            
-            if [ "$mergeable" = "CONFLICTING" ]; then
-              echo "Warning: PR has conflicts, but proceeding with admin merge..."
-              break
-            fi
-            
-            sleep 10
-            attempt=$((attempt+1))
-          done
+          # 等待 GitHub 更新 PR headRefOid 与合并状态，不要立刻用旧状态合并
+          sleep 10
 
-          # 合并 PR
-          echo "Merging PR #$pr_number..."
-          head_sha=$(git rev-parse HEAD)
-          merge_flags=(--merge --delete-branch --match-head-commit "$head_sha")
-
+          merge_flags=(--merge --delete-branch)
           if [[ -n "${ADMIN_MERGE_TOKEN:-}" ]]; then
             echo "Using MERGE_ADMIN_TOKEN for administrator merge."
             merge_flags+=(--admin)
@@ -245,34 +227,77 @@ jobs:
           fi
 
           merged="false"
-          for merge_attempt in 1 2 3; do
-            if gh pr merge "$pr_number" "${merge_flags[@]}"; then
+          for attempt in 1 2 3 4 5 6; do
+            pr_json=$(gh pr view "$pr_number" --json state,mergedAt,headRefOid,mergeable,mergeStateStatus 2>/dev/null || true)
+            if [[ -z "$pr_json" ]]; then
+              echo "无法读取 PR 状态，稍后重试 ($attempt/6)"
+              sleep $((attempt * 5))
+              continue
+            fi
+
+            pr_state=$(jq -r '.state // "UNKNOWN"' <<<"$pr_json")
+            pr_merged=$(jq -r 'if .mergedAt then "true" else "false" end' <<<"$pr_json")
+            pr_head=$(jq -r '.headRefOid // ""' <<<"$pr_json")
+            mergeable=$(jq -r '.mergeable // "UNKNOWN"' <<<"$pr_json")
+            merge_state=$(jq -r '.mergeStateStatus // "UNKNOWN"' <<<"$pr_json")
+            echo "PR #$pr_number state=$pr_state merged=$pr_merged head=$pr_head mergeable=$mergeable status=$merge_state (attempt $attempt/6)"
+
+            if [[ "$pr_merged" == "true" || "$pr_state" == "MERGED" ]]; then
+              merged="true"
+              break
+            fi
+            if [[ "$pr_state" != "OPEN" ]]; then
+              echo "PR is $pr_state, stopping."
+              break
+            fi
+
+            if [[ "$pr_head" != "$expected_sha" ]]; then
+              echo "PR head differs from expected: expected=$expected_sha api=$pr_head"
+              if git fetch origin "refs/heads/$branch_name:refs/remotes/origin/$branch_name" >/dev/null 2>&1; then
+                fetch_sha=$(git rev-parse "refs/remotes/origin/$branch_name")
+                if [[ "$fetch_sha" == "$expected_sha" ]]; then
+                  echo "远端分支仍是我们推送的提交，等待 GitHub API 同步 headRefOid..."
+                elif [[ "$fetch_sha" == "$pr_head" ]] && git merge-base --is-ancestor "$expected_sha" "$fetch_sha"; then
+                  echo "远端分支前进但包含本次版本目录提交，跟随新 head 继续合并。"
+                  expected_sha="$fetch_sha"
+                  git reset --hard "$expected_sha"
+                else
+                  echo "分支被改写且不再包含本次版本目录提交，退出并交给本次 push 触发的新运行处理。"
+                  exit 1
+                fi
+              else
+                echo "暂时无法获取远端分支，稍后重试。"
+              fi
+              sleep 5
+              continue
+            fi
+
+            if [[ "$mergeable" == "UNKNOWN" || "$merge_state" == "UNKNOWN" ]]; then
+              echo "GitHub 仍在计算合并状态，等待..."
+              sleep 10
+              continue
+            fi
+
+            if gh pr merge "$pr_number" "${merge_flags[@]}" --match-head-commit "$expected_sha"; then
               merged="true"
               break
             fi
 
-            echo "Merge command failed on attempt $merge_attempt/3. Checking current PR state..."
-            pr_state=$(gh pr view "$pr_number" --json state,mergedAt -q 'if .mergedAt then "MERGED" else .state end' 2>/dev/null || echo "UNKNOWN")
-            echo "Current PR state after failure: $pr_state"
-
-            if [[ "$pr_state" == "MERGED" ]]; then
-              merged="true"
-              break
-            fi
-
-            sleep 10
+            echo "Merge attempt $attempt failed; will refresh PR state and retry..."
+            sleep $((attempt * 5))
           done
 
           if [[ "$merged" != "true" ]]; then
             echo "Merge failed after retries."
-            gh pr view "$pr_number" --json url,state,mergeable,mergeStateStatus,statusCheckRollup
+            gh pr view "$pr_number" --json url,state,mergeable,mergeStateStatus,statusCheckRollup || true
             exit 1
           fi
 
+          echo "merged=true" >> "$GITHUB_OUTPUT"
           echo "Successfully merged PR #$pr_number!"
 
       - name: Trigger sync to CNB mirror
-        if: steps.check-circular.outputs.skip != 'true' && github.ref_name != 'main'
+        if: steps.merge-pr.outputs.merged == 'true' && github.ref_name != 'main'
         env:
           GH_TOKEN: ${{ secrets.MERGE_ADMIN_TOKEN != '' && secrets.MERGE_ADMIN_TOKEN || secrets.GITHUB_TOKEN }}
         run: |
