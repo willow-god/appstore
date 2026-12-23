@@ -1,6 +1,6 @@
 services:
   headscale:
-    image: headscale/headscale:v0.29.8
+    image: headscale/headscale:v0.29.9
     container_name: ${CONTAINER_NAME}
     restart: always
     command: serve
