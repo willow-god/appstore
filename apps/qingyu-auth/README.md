@@ -1,6 +1,6 @@
-## Qingyu Auth
+## 清羽通行证
 
-Qingyu Auth（清羽通行证）是面向**单站点部署**的 OAuth 2.0 / OIDC 单点登录服务，也是这套应用的统一账号中心。
+清羽通行证是面向**单站点部署**的 OAuth 2.0 / OIDC 单点登录服务，也是这套应用的统一账号中心。
 
 - 登录方式：密码、邮箱验证码、Passkey、TOTP，以及上游 OAuth 提供商
 - 协议端点：OAuth 2.0 / OIDC 的授权、Token、UserInfo、Consent 与注销
@@ -72,7 +72,7 @@ Redis 用于登录失败保护的封禁缓存，MySQL 始终是权威数据源�
 本应用使用上游公开的 `ghcr.io/qingyu-org/auth:v3.0.0`（`amd64` / `arm64` 双架构），应用已在仓库根目录
 `.env` 的 `GHCR_IO_LIST` 里登记，同步时会走镜像加速。Renovate 会跟随该镜像的新版本创建升级 PR。
 
-从 v3.0.0 起项目更名为 Qingyu Auth，可执行文件和 Compose 服务名从 `qingyu-sso` 改为 `qingyu-auth`；
+从 v3.0.0 起项目更名为 清羽通行证，可执行文件和 Compose 服务名从 `qingyu-sso` 改为 `qingyu-auth`；
 `QINGYU_` 前缀的环境变量、数据库名 `qingyu_sso` 和 Cookie 名都没有变。自定义脚本或监控如果写死了
 `qingyu-sso`，升级时需要同步改成 `qingyu-auth`。
 

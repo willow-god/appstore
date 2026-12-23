@@ -1,4 +1,4 @@
-# QingYu-Sou（清羽盘搜）
+# 清羽盘搜（QingYu-Sou）
 
 清羽盘搜是基于 [PanSou](https://github.com/fish2018/pansou) 的二开版本：Vue 3 前端 + Go 后端同仓构建成一个镜像，在保留上游搜索 API 的基础上，补齐了**账户体系、每日配额、OAuth2 登录和完整的管理后台**。
 

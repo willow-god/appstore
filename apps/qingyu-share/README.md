@@ -1,10 +1,10 @@
-# 清羽中转（Qingyu Share）
+# 清羽分享（Qingyu Share）
 
-清羽中转是 [FileCodeBox](https://github.com/qingyu-org/Share) 的自维护分支：无需注册，上传文件或文本后获得提取码，对方输入即可像取快递一样取件。
+清羽分享是 [FileCodeBox](https://github.com/qingyu-org/Share) 的自维护分支：无需注册，上传文件或文本后获得提取码，对方输入即可像取快递一样取件。
 
 - 默认端口：`12345`
 - 管理后台：`/console/`
-- 镜像：`ghcr.io/qingyu-org/share:2.10.1`（`amd64` / `arm64`）
+- 镜像：`ghcr.io/qingyu-org/share:2.16.0`（`amd64` / `arm64`）
 - 上游文档：<https://fcb-docs.aiuo.net/>
 
 ## 首次初始化

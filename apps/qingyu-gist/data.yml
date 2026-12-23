@@ -1,4 +1,4 @@
-name: QingyuGist
+name: 清羽 Gist
 tags:
   - 代码片段
   - Git
@@ -6,8 +6,8 @@ tags:
 title: 轻量的自托管 Gist
 description: OpenGist 的独立分支，每个 Gist 都是一份真实的 Git 仓库，可以在网页里写，也可以 clone 下来推送
 additionalProperties:
-  key: qingyugist
-  name: QingyuGist
+  key: qingyu-gist
+  name: 清羽 Gist
   tags:
     - Tool
     - DevOps

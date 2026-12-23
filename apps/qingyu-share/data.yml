@@ -1,13 +1,13 @@
-name: 清羽中转
+name: 清羽分享
 tags:
   - 文件分享
   - 文件中转
   - 自托管
 title: 像取快递一样取文件的匿名口令分享服务
-description: 清羽中转（Qingyu Share）是 FileCodeBox 的自维护分支，上传文件或文本后获得提取码，对方输入即可取件；支持多种存储后端、账户体系、取件次数与过期时间控制以及管理后台。
+description: 清羽分享（Qingyu Share）是 FileCodeBox 的自维护分支，上传文件或文本后获得提取码，对方输入即可取件；支持多种存储后端、账户体系、取件次数与过期时间控制以及管理后台。
 additionalProperties:
   key: qingyu-share
-  name: 清羽中转
+  name: 清羽分享
   tags:
     - WebSite
     - Tool
@@ -22,8 +22,8 @@ additionalProperties:
   document: https://fcb-docs.aiuo.net/
   description:
     en: Qingyu Share is a self-hosted FileCodeBox fork for sharing files and text with anonymous pickup codes. It supports local, S3, OneDrive, WebDAV and OpenDAL storage, accounts and quotas, expiry and download limits, OAuth2 login and an admin console.
-    zh: 清羽中转是 FileCodeBox 的自维护分支，用于匿名口令分享文件与文本。支持本地、S3、OneDrive、WebDAV、OpenDAL 存储，提供账户体系、每日配额、过期时间与下载次数限制、OAuth2 登录和管理后台。
-    zh-Hant: 清羽中轉是 FileCodeBox 的自維護分支，用於匿名口令分享檔案與文字。支援本機、S3、OneDrive、WebDAV、OpenDAL 儲存，提供帳號體系、每日配額、到期時間與下載次數限制、OAuth2 登入與管理後台。
+    zh: 清羽分享是 FileCodeBox 的自维护分支，用于匿名口令分享文件与文本。支持本地、S3、OneDrive、WebDAV、OpenDAL 存储，提供账户体系、每日配额、过期时间与下载次数限制、OAuth2 登录和管理后台。
+    zh-Hant: 清羽分享是 FileCodeBox 的自維護分支，用於匿名口令分享檔案與文字。支援本機、S3、OneDrive、WebDAV、OpenDAL 儲存，提供帳號體系、每日配額、到期時間與下載次數限制、OAuth2 登入與管理後台。
   architectures:
     - amd64
     - arm64

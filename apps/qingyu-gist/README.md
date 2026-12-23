@@ -1,6 +1,6 @@
-## QingyuGist
+## 清羽 Gist（QingyuGist）
 
-QingyuGist 是 [OpenGist](https://github.com/thomiceli/opengist) 的独立分支，一个跑在自己服务器上的 Gist：用来放代码片段、笔记和配置，随手在网页里改，其余交给 Git。
+清羽 Gist 是 [OpenGist](https://github.com/thomiceli/opengist) 的独立分支，一个跑在自己服务器上的 Gist：用来放代码片段、笔记和配置，随手在网页里改，其余交给 Git。
 
 每个 Gist **就是**一份真实的 Git 仓库，既能 `git clone` 下来用本地编辑器改完推回去，也能在网页编辑器和 Markdown 预览里直接改。公开、不公开、私有三种可见性，喜欢、派生、主题和全文搜索都自带。
 
@@ -47,6 +47,16 @@ SSH 端口在 `/admin/settings` 的 SSH 设置里配置，默认 `2222`；改过
 3. 启动后用原账号登录：SQLite 数据库与搜索索引会原地改名，仓库、令牌和 SSH 主机密钥都保留。
 
 旧的 `opengist.db`、`repos/` 等文件会被自动识别，不需要手工转换。
+
+## 从旧的 qingyugist 应用迁移
+
+应用 key 已从 `qingyugist` 统一为 `qingyu-gist`，在 1Panel 里是独立应用，不会出现升级入口，需要重装：
+
+1. 备份旧应用安装目录下的 `data/`。
+2. 停掉旧实例释放端口，按本应用重新安装。
+3. 把备份的 `data/` 放回新应用安装目录后启动，账号、Gist 仓库、SSH 主机密钥与设置都会恢复。
+
+仓库 `.env` 的 `PRUNE_APPS` 已包含 `qingyugist`，同步时会清理旧的本地应用定义（不影响已安装实例）。
 
 ## 反向代理与 HTTPS
 
