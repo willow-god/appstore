@@ -1,0 +1,29 @@
+name: Umami Go
+tags:
+  - 网站分析
+  - 统计分析
+  - 自托管
+title: Go 重写的自托管 Umami 网站分析平台
+description: Umami Go 是 Umami v3.5.1 的 Go 全量复刻实现，后端基于 PostgreSQL 18 / TimescaleDB，单二进制内嵌 React 管理控制台与轻量采集脚本，支持精确 UV、实时访客、漏斗与留存报表、体验监控、RBAC、TOTP、OIDC 和只读 MCP。
+additionalProperties:
+  key: go-umami
+  name: Umami Go
+  tags:
+    - WebSite
+    - Tool
+  shortDescZh: 基于 Go 与 TimescaleDB 的自托管 Umami 网站分析平台
+  shortDescEn: A self-hosted Umami analytics platform reimplemented in Go with TimescaleDB
+  type: website
+  crossVersionUpdate: true
+  limit: 0
+  recommend: 0
+  website: https://github.com/PearsSauce/go-umami
+  github: https://github.com/PearsSauce/go-umami
+  document: https://github.com/PearsSauce/go-umami#readme
+  description:
+    en: Umami Go is a full-featured reimplementation of Umami v3.5.1 built with Go, PostgreSQL 18 and TimescaleDB. A single binary embeds the admin SPA and lightweight tracking script, and adds exact unique visitors, real-time sessions, funnel/retention/attribution reports, Core Web Vitals and error monitoring, RBAC, TOTP, OIDC SSO and a read-only MCP endpoint.
+    zh: Umami Go 是 Umami v3.5.1 的 Go 全量复刻实现，采用 PostgreSQL 18 / TimescaleDB 存储，单二进制内嵌管理控制台与轻量采集脚本。提供精确 UV、实时访客与会话、漏斗／留存／归因报表、Core Web Vitals 与错误监控、多角色 RBAC、TOTP、OIDC 单点登录以及只读 MCP 接口。
+    zh-Hant: Umami Go 是 Umami v3.5.1 的 Go 全量復刻實作，採用 PostgreSQL 18 / TimescaleDB 儲存，單二進位內嵌管理控制台與輕量採集腳本。提供精確 UV、即時訪客與工作階段、漏斗／留存／歸因報表、Core Web Vitals 與錯誤監控、多角色 RBAC、TOTP、OIDC 單一登入以及唯讀 MCP 介面。
+  architectures:
+    - amd64
+    - arm64

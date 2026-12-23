@@ -1,0 +1,31 @@
+name: Cap
+tags:
+  - 验证码
+  - CAPTCHA
+  - 安全
+  - 反垃圾
+  - 自托管
+title: 隐私友好的自托管 CAPTCHA 替代方案
+description: Cap 是开源的自托管验证码服务，使用工作量证明与浏览器环境检测替代传统图形验证码，内置独立控制台、多站点密钥、规则、Webhook 与 DuckDB 数据分析。
+additionalProperties:
+  key: cap
+  name: Cap
+  tags:
+    - Tool
+    - WebSite
+  shortDescZh: 使用工作量证明的开源自托管验证码服务
+  shortDescEn: An open-source, privacy-friendly self-hosted CAPTCHA alternative
+  type: website
+  crossVersionUpdate: true
+  limit: 0
+  recommend: 0
+  website: https://trycap.dev
+  github: https://github.com/tiagozip/cap
+  document: https://trycap.dev/guide/
+  description:
+    en: Cap is a self-hosted, privacy-first CAPTCHA alternative that runs proof-of-work challenges in the browser without puzzles or tracking. It provides a standalone server with an admin console, multiple site keys, rules, webhooks, a reCAPTCHA-compatible siteverify endpoint and DuckDB event analytics.
+    zh: Cap 是隐私优先的开源自托管验证码替代方案，在浏览器后台完成工作量证明挑战，无需图形谜题，也不跟踪访客。独立服务端提供管理控制台、多站点密钥、规则、Webhook、兼容 reCAPTCHA 的 siteverify 接口以及 DuckDB 事件分析。
+    zh-Hant: Cap 是隱私優先的開源自託管驗證碼替代方案，在瀏覽器背景完成工作量證明挑戰，無需圖形謎題，也不追蹤訪客。獨立服務端提供管理控制台、多站點金鑰、規則、Webhook、相容 reCAPTCHA 的 siteverify 介面以及 DuckDB 事件分析。
+  architectures:
+    - amd64
+    - arm64

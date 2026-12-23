@@ -1,0 +1,61 @@
+services:
+  cap:
+    image: tiago2/cap:4.1.5
+    container_name: ${CONTAINER_NAME}
+    restart: always
+    labels:
+      createdBy: "Apps"
+    ports:
+      - "${PANEL_APP_PORT_HTTP}:3000"
+    volumes:
+      # DuckDB 分析事件文件与可选 IP 库保存在 /usr/src/app/data；
+      # 镜像以 UID 1000 的 bun 用户运行，scripts/init.sh 会在启动前创建目录并移交属主。
+      - ./data/cap:/usr/src/app/data
+    environment:
+      TZ: Asia/Shanghai
+      ADMIN_KEY: ${PANEL_CAP_ADMIN_KEY}
+      # 站点密钥、设置和会话保存在内置 Valkey；数据分析默认使用容器内 DuckDB
+      VALKEY_URL: redis://valkey:6379
+    depends_on:
+      valkey:
+        condition: service_healthy
+    stop_grace_period: 15s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - 1panel-network
+
+  valkey:
+    image: valkey/valkey:9-alpine # [ignore]
+    container_name: ${CONTAINER_NAME}-valkey
+    restart: always
+    labels:
+      createdBy: "Apps"
+    command: >
+      valkey-server
+      --appendonly yes
+      --appendfsync everysec
+      --save 60 1
+      --maxmemory-policy noeviction
+      --loglevel warning
+    volumes:
+      - ./data/valkey:/data
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - 1panel-network
+
+networks:
+  1panel-network:
+    external: true

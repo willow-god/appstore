@@ -1,0 +1,120 @@
+services:
+  go-umami:
+    # 上游目前没有发布版本号 tag，只推送 latest/main/sha，因此固定跟随 latest
+    image: ghcr.io/pearssauce/go-umami:latest
+    container_name: ${CONTAINER_NAME}
+    restart: always
+    labels:
+      createdBy: "Apps"
+    depends_on:
+      timescaledb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      - "${PANEL_APP_PORT_HTTP}:8080"
+    volumes:
+      # 事件环形 WAL 与可选 spool 目录在 /data；镜像以 uid/gid 10001 运行，
+      # scripts/init.sh 会在容器启动前预创建并移交 ./data/umami 的属主
+      - ./data/umami:/data
+    environment:
+      TZ: Asia/Shanghai
+      DATABASE_URL: "postgres://umami:${PANEL_UMAMI_DB_PASSWORD}@timescaledb:5432/umami?sslmode=disable"
+      REDIS_URL: "redis://redis:6379/0"
+      INGEST_SALT: ${PANEL_UMAMI_INGEST_SALT}
+      FIELD_ENCRYPTION_KEY: ${PANEL_UMAMI_FIELD_ENCRYPTION_KEY}
+      BOOTSTRAP_ADMIN_USERNAME: ${PANEL_UMAMI_ADMIN_USERNAME}
+      BOOTSTRAP_ADMIN_PASSWORD: ${PANEL_UMAMI_ADMIN_PASSWORD}
+      # 镜像内固定监听 :8080；TRUSTED_PROXY_CIDRS 默认信任回环与私网/Docker 网段
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8080/v1/health/drain || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - 1panel-network
+
+  timescaledb:
+    # 固定 PostgreSQL 18.7 + TimescaleDB 2.32.3 全量扩展镜像，与上游 README 的测试版本一致
+    image: timescale/timescaledb-ha:pg18.7-ts2.32.3-all # [ignore]
+    container_name: ${CONTAINER_NAME}-timescaledb
+    restart: always
+    labels:
+      createdBy: "Apps"
+    environment:
+      TZ: Asia/Shanghai
+      POSTGRES_USER: umami
+      POSTGRES_PASSWORD: ${PANEL_UMAMI_DB_PASSWORD}
+      POSTGRES_DB: umami
+    command:
+      - postgres
+      - -c
+      - shared_buffers=256MB
+      - -c
+      - effective_cache_size=1GB
+      - -c
+      - work_mem=32MB
+      - -c
+      - max_wal_size=4GB
+      - -c
+      - lock_timeout=2000
+      - -c
+      - shared_preload_libraries=timescaledb
+    volumes:
+      # 镜像内 postgres 用户为 uid/gid 1000，scripts/init.sh 会预创建并移交 ./data/timescaledb
+      - ./data/timescaledb:/home/postgres/pgdata/data
+      # 首次初始化数据库时创建 timescaledb / roaringbitmap 扩展
+      - ./scripts/init-timescaledb.sql:/docker-entrypoint-initdb.d/01_extensions.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U umami -d umami"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - 1panel-network
+
+  redis:
+    # 仅作为共享缓存与分布式限流，不持久化；镜像版本与上游 compose 保持一致
+    image: redis:7-alpine # [ignore]
+    container_name: ${CONTAINER_NAME}-redis
+    restart: always
+    labels:
+      createdBy: "Apps"
+    command:
+      - redis-server
+      - --maxmemory
+      - 256mb
+      - --maxmemory-policy
+      - allkeys-lru
+      - --save
+      - ""
+      - --appendonly
+      - "no"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - 1panel-network
+
+networks:
+  1panel-network:
+    external: true
