@@ -15,18 +15,17 @@ Cap 是隐私优先的开源自托管 CAPTCHA 替代方案：浏览器在后台�
 
 > 管理密钥同时用于加密保存站点秘密密钥；修改管理密钥后，已有站点密钥的秘密密钥会无法解密，需要到对应站点的 Settings 中重置秘密密钥，并更新后端配置。
 
+## Redis 依赖
+
+Cap 必须连接 Redis 或 Valkey 保存站点密钥、设置和会话。安装表单中的「Redis 服务」选择 1Panel 里已经装好的 Redis 应用，「Redis 服务密码」填该实例的密码；密码留空表示不做 AUTH。密码里如果含有 `@`、`:`、`/`、`#` 等字符，需要先做 URL 编码，否则连接串会被截断。
+
+应用会在 Redis 键名前加 `cap:` 前缀，与其它应用共用同一个 Redis 实例也不会冲突。Redis 数据需要持久化（1Panel Redis 应用默认已开启持久化）；升级或重装时请继续选择同一个 Redis 实例，否则站点密钥和设置会丢失。
+
 ## 数据持久化
 
-应用目录下的 `./data` 分为两部分：
+应用目录下的 `./data` 挂载到容器内的 `/usr/src/app/data`，保存 DuckDB 分析事件文件（`events.duckdb`）与可选下载的 IP 库。备份整个 `data/` 目录即可备份分析历史；站点密钥、规则和设置保存在 Redis 中。
 
-| 路径 | 内容 |
-| --- | --- |
-| `data/cap/` | DuckDB 分析事件文件（`events.duckdb`）、可选下载的 IP 库 |
-| `data/valkey/` | 站点密钥、设置、会话等 Valkey 持久化数据 |
-
-备份整个 `data/` 目录即可。Cap 镜像以 UID 1000 运行，应用自带 `scripts/init.sh`，会在容器启动前创建目录并把 `data/cap` 的属主设为 `1000:1000`。如果手动迁移过数据目录，可重新执行一次 `chown -R 1000:1000 ./data/cap`。
-
-内置 Valkey 只供本应用使用，不对外开放端口；Redis/Valkey 数据保存在 `data/valkey`。数据分析默认使用 DuckDB，不依赖额外容器。
+Cap 镜像以 UID 1000 运行，应用自带 `scripts/init.sh`，会在容器启动前创建目录并把属主设为 `1000:1000`。如果手动迁移过数据目录，可重新执行一次 `chown -R 1000:1000 ./data`。
 
 ## 反向代理与 HTTPS
 
@@ -36,10 +35,10 @@ Cap 按客户端 IP 限流，默认忽略转发头。部署在 1Panel OpenResty 
 
 ## 配置说明
 
-安装表单只保留 HTTP 端口和管理密钥，其余配置都在控制台的 **Instance settings** 和各站点密钥的 **Settings** 中维护，包括验证难度、instrumentation、限流、规则、Webhook、代理/CDN、数据保留期限等。
+安装表单保留 HTTP 端口、管理密钥和 Redis 连接，其余配置都在控制台的 **Instance settings** 和各站点密钥的 **Settings** 中维护，包括验证难度、instrumentation、限流、规则、Webhook、代理/CDN、数据保留期限等。
 
 容器内固定使用 DuckDB 存储分析事件（`ANALYTICS` 未设置时默认 DuckDB）；如需改用 ClickHouse 或 `ANALYTICS=redis/off`，可在已安装应用的 Compose 中添加环境变量。当前未暴露 `WEBHOOK_ALLOW_PRIVATE`，Webhook 默认不能访问私有网段。
 
 ## 镜像说明
 
-应用使用 Docker Hub 镜像 `tiago2/cap:4.1.5`（`amd64` / `arm64`）；内置 Valkey 镜像为辅助服务，不参与版本目录更新。上游发布新版本后 Renovate 会更新主镜像标签并创建升级 PR。
+应用使用 Docker Hub 镜像 `tiago2/cap:4.1.5`（`amd64` / `arm64`）。上游发布新版本后 Renovate 会更新主镜像标签并创建升级 PR。

@@ -13,6 +13,86 @@ additionalProperties:
       rule: paramPort
       type: number
 
+    - default: postgresql
+      envKey: PANEL_DB_TYPE
+      labelEn: Database Service
+      labelZh: 数据库服务
+      label:
+        en: Database Service
+        zh: 数据库服务
+        zh-Hant: 資料庫服務
+      child:
+        default: ""
+        envKey: PANEL_DB_HOST
+        required: true
+        type: service
+      required: true
+      type: apps
+      values:
+        - label: PostgreSQL
+          value: postgresql
+
+    - default: umami
+      envKey: PANEL_DB_NAME
+      labelEn: Database Name
+      labelZh: 数据库名
+      label:
+        en: Database Name
+        zh: 数据库名
+        zh-Hant: 資料庫名
+      random: true
+      required: true
+      rule: paramCommon
+      type: text
+
+    - default: umami
+      envKey: PANEL_DB_USER
+      labelEn: Database User
+      labelZh: 数据库用户
+      label:
+        en: Database User
+        zh: 数据库用户
+        zh-Hant: 資料庫使用者
+      random: true
+      required: true
+      rule: paramCommon
+      type: text
+
+    - default: umami
+      envKey: PANEL_DB_USER_PASSWORD
+      labelEn: Database User Password
+      labelZh: 数据库用户密码
+      label:
+        en: Database User Password
+        zh: 数据库用户密码
+        zh-Hant: 資料庫使用者密碼
+      random: true
+      required: true
+      type: password
+
+    - default: ""
+      envKey: PANEL_REDIS_HOST
+      key: redis
+      labelEn: Redis Service
+      labelZh: Redis 服务
+      label:
+        en: Redis Service
+        zh: Redis 服务
+        zh-Hant: Redis 服務
+      required: true
+      type: service
+
+    - default: ""
+      envKey: PANEL_REDIS_ROOT_PASSWORD
+      labelEn: Redis Service Password
+      labelZh: Redis 服务密码
+      label:
+        en: Redis Service Password
+        zh: Redis 服务密码
+        zh-Hant: Redis 服務密碼
+      required: false
+      type: password
+
     # 以下引导凭据仅在数据库首次初始化为空时创建管理员，已有数据后修改不会覆盖账号。
     - default: admin
       envKey: PANEL_UMAMI_ADMIN_USERNAME
@@ -33,19 +113,6 @@ additionalProperties:
         en: Admin Password
         zh: 管理员密码
         zh-Hant: 管理員密碼
-      random: true
-      required: true
-      type: password
-
-    # 内置 TimescaleDB 的 umami 用户密码，只在首次初始化数据库时生效。
-    - default: ""
-      envKey: PANEL_UMAMI_DB_PASSWORD
-      labelEn: Database Password
-      labelZh: 数据库密码
-      label:
-        en: Database Password
-        zh: 数据库密码
-        zh-Hant: 資料庫密碼
       random: true
       required: true
       type: password

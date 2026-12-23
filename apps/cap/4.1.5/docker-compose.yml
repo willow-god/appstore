@@ -10,44 +10,15 @@ services:
     volumes:
       # DuckDB 分析事件文件与可选 IP 库保存在 /usr/src/app/data；
       # 镜像以 UID 1000 的 bun 用户运行，scripts/init.sh 会在启动前创建目录并移交属主。
-      - ./data/cap:/usr/src/app/data
+      - ./data:/usr/src/app/data
     environment:
       TZ: Asia/Shanghai
       ADMIN_KEY: ${PANEL_CAP_ADMIN_KEY}
-      # 站点密钥、设置和会话保存在内置 Valkey；数据分析默认使用容器内 DuckDB
-      VALKEY_URL: redis://valkey:6379
-    depends_on:
-      valkey:
-        condition: service_healthy
+      # 站点密钥、设置和会话保存在所选的 1Panel Redis 服务中；
+      # 使用 REDIS_PREFIX 做键名前缀，与其他应用共用同一个 Redis 也不会冲突。
+      VALKEY_URL: "redis://:${PANEL_REDIS_ROOT_PASSWORD}@${PANEL_REDIS_HOST}:6379/0"
+      REDIS_PREFIX: "cap:"
     stop_grace_period: 15s
-    logging:
-      driver: json-file
-      options:
-        max-size: "10m"
-        max-file: "3"
-    networks:
-      - 1panel-network
-
-  valkey:
-    image: valkey/valkey:9-alpine # [ignore]
-    container_name: ${CONTAINER_NAME}-valkey
-    restart: always
-    labels:
-      createdBy: "Apps"
-    command: >
-      valkey-server
-      --appendonly yes
-      --appendfsync everysec
-      --save 60 1
-      --maxmemory-policy noeviction
-      --loglevel warning
-    volumes:
-      - ./data/valkey:/data
-    healthcheck:
-      test: ["CMD", "valkey-cli", "ping"]
-      interval: 5s
-      timeout: 3s
-      retries: 5
     logging:
       driver: json-file
       options:

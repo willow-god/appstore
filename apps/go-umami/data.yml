@@ -4,15 +4,15 @@ tags:
   - 统计分析
   - 自托管
 title: Go 重写的自托管 Umami 网站分析平台
-description: Umami Go 是 Umami v3.5.1 的 Go 全量复刻实现，后端基于 PostgreSQL 18 / TimescaleDB，单二进制内嵌 React 管理控制台与轻量采集脚本，支持精确 UV、实时访客、漏斗与留存报表、体验监控、RBAC、TOTP、OIDC 和只读 MCP。
+description: Umami Go 是 Umami v3.5.1 的 Go 全量复刻实现，后端基于 PostgreSQL 18（可选 TimescaleDB 扩展），单二进制内嵌 React 管理控制台与轻量采集脚本，支持精确 UV、实时访客、漏斗与留存报表、体验监控、RBAC、TOTP、OIDC 和只读 MCP。
 additionalProperties:
   key: go-umami
   name: Umami Go
   tags:
     - WebSite
     - Tool
-  shortDescZh: 基于 Go 与 TimescaleDB 的自托管 Umami 网站分析平台
-  shortDescEn: A self-hosted Umami analytics platform reimplemented in Go with TimescaleDB
+  shortDescZh: 基于 Go 与 PostgreSQL 18 的自托管 Umami 网站分析平台
+  shortDescEn: A self-hosted Umami analytics platform reimplemented in Go with PostgreSQL 18
   type: website
   crossVersionUpdate: true
   limit: 0
