@@ -1,6 +1,6 @@
 services:
   cap:
-    image: tiago2/cap:4.1.5
+    image: tiago2/cap:4.2.1
     container_name: ${CONTAINER_NAME}
     restart: always
     labels:
